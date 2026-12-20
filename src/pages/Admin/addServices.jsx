@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
-import { BASE_URL } from "../../config";
+import adminApi from "../../utils/adminApi";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -52,9 +51,7 @@ const addServices = () => {
   useEffect(() => {
     const fetchServices = async () => {
       try {
-        const response = await axios.get(
-          `${BASE_URL}/admin/services`
-        );
+        const response = await adminApi.get("/services");
         setServices(response.data);
       } catch (error) {
         console.error("Error fetching services:", error);
@@ -72,7 +69,7 @@ const addServices = () => {
     event.preventDefault();
 
     try {
-      const res = await axios.post(`${BASE_URL}/admin/services`, {
+      const res = await adminApi.post("/services", {
         name: formData.name,
         discription: formData.discription,
         isBlocked: false,
@@ -80,9 +77,7 @@ const addServices = () => {
 
       if (res.status === 201) {
         toast.success("Service added successfully");
-        const updatedServices = await axios.get(
-          `${BASE_URL}/admin/services`
-        );
+        const updatedServices = await adminApi.get("/services");
         setServices(updatedServices.data);
       } else {
         throw new Error("Unable to add service");
@@ -93,7 +88,7 @@ const addServices = () => {
     }
   };
 
-  if (!Array.isArray(services) || services.length === 0) {
+  if (!Array.isArray(services)) {
     return <div>Loading...</div>;
   }
   return (

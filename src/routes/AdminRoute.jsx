@@ -7,11 +7,19 @@ import UserList from "../pages/Admin/userList";
 import DoctorList from "../pages/Admin/doctorList";
 import AddServices from "../pages/Admin/addServices";
 import Booking from "../pages/Admin/booking";
+import AdminProtectedRoute from "./AdminProtectedRoute";
 
 const AdminRoute = () => {
   return (
     <Routes>
-      <Route path="/" element={<AdminOutlet />}>
+      <Route
+        path="/"
+        element={
+          <AdminProtectedRoute>
+            <AdminOutlet />
+          </AdminProtectedRoute>
+        }
+      >
         <Route index element={<AdminHome />} />
         <Route path="users" element={<UserList />} />
         <Route path="doctors" element={<DoctorList />} />

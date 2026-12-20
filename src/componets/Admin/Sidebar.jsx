@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { clearAdminToken } from "../../utils/adminApi";
 import "../../assets/Style/loginstyle.css";
 import {
   BsFillLungsFill,
@@ -56,7 +57,7 @@ function Sidebar({ openSidebarToggle, OpenSidebar }) {
         </li>
 
         <li className="sidebar-list-item">
-          <Link to="">
+          <Link to="/admin/login" onClick={clearAdminToken}>
             <MdLogout className="icon" /> Logout
           </Link>
         </li>

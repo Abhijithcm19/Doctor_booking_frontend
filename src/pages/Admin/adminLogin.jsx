@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import { BASE_URL } from "../../config.js";
 import { useNavigate } from "react-router-dom";
+import { saveAdminToken } from "../../utils/adminApi";
 
 import loginImg from "../../assets/images/log2.jpg";
 
@@ -32,7 +33,7 @@ export default function Login() {
       if (!res.ok) {
         throw new Error(result.message);
       }
-      console.log(result, "login data");
+      saveAdminToken(result.token);
       toast.success(result.message);
       navigate("/admin");
     } catch (err) {

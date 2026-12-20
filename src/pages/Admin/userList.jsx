@@ -1,8 +1,7 @@
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { PencilIcon, UserPlusIcon } from "@heroicons/react/24/solid";
 import { useState, useEffect } from "react";
-import axios from "axios";
-import { BASE_URL } from "../../config";
+import adminApi from "../../utils/adminApi";
 import {
   Card,
   CardHeader,
@@ -43,8 +42,8 @@ const userList = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(`${BASE_URL}/admin/users`);
-        setUserData(response.data.data);
+        const response = await adminApi.get("/users");
+        setUserData(response.data.AllUsers);
       } catch (error) {
         console.error("Error fetching user data:", error);
       }
@@ -53,15 +52,12 @@ const userList = () => {
     fetchData();
   }, []);
 
-  const handleToggleApproval = async (_id, isBlocked) => {
+  const handleToggleBlock = async (_id) => {
     try {
-      const updatedStatus = isBlocked === "false" ? "true" : "false";
-      await axios.put(`${BASE_URL}/admin/users/${_id}`, {
-        updatedStatus,
-      });
+      await adminApi.put(`/users/block-toggle/${_id}`);
 
-      const response = await axios.get(`${BASE_URL}/admin/users`);
-      setUserData(response.data.data);
+      const response = await adminApi.get("/users");
+      setUserData(response.data.AllUsers);
     } catch (error) {
       console.error("Error toggling user approval status:", error);
     }
@@ -164,7 +160,7 @@ const userList = () => {
                     <Button
                       variant="outlined"
                       size="sm"
-                      onClick={() => handleToggleApproval(_id, isBlocked)}
+                      onClick={() => handleToggleBlock(_id)}
                     >
                       {isBlocked ? "Unblock" : "Block"}
                     </Button>
