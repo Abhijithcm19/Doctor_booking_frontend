@@ -39,13 +39,16 @@ const TABLE_HEAD = ["Name", "Experiences", "Qualifications", "Status"];
 
 const doctorList = () => {
   const [doctorData, setDoctorData] = useState([]);
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const response = await adminApi.get("/doctors");
         setDoctorData(response.data.data);
+        setStatus("ready");
       } catch (error) {
+        setStatus("error");
         console.error("Error fetching doctor data:", error);
       }
     };
@@ -68,8 +71,14 @@ const doctorList = () => {
     }
   };
 
-  if (!Array.isArray(doctorData) || doctorData.length === 0) {
+  if (status === "loading") {
     return <div>Loading...</div>;
+  }
+  if (status === "error") {
+    return <div>Could not load the doctors. Please refresh the page.</div>;
+  }
+  if (doctorData.length === 0) {
+    return <div>No doctors yet</div>;
   }
 
   return (

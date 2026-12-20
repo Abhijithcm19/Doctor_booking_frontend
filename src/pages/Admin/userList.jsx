@@ -38,13 +38,16 @@ const TABLE_HEAD = ["Name", "Email", "Status", ""];
 
 const userList = () => {
   const [userData, setUserData] = useState([]);
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const response = await adminApi.get("/users");
         setUserData(response.data.AllUsers);
+        setStatus("ready");
       } catch (error) {
+        setStatus("error");
         console.error("Error fetching user data:", error);
       }
     };
@@ -62,8 +65,14 @@ const userList = () => {
       console.error("Error toggling user approval status:", error);
     }
   };
-  if (!Array.isArray(userData) || userData.length === 0) {
+  if (status === "loading") {
     return <div>Loading...</div>;
+  }
+  if (status === "error") {
+    return <div>Could not load the patients. Please refresh the page.</div>;
+  }
+  if (userData.length === 0) {
+    return <div>No patients yet</div>;
   }
   return (
     <Card className="h-full w-full">
