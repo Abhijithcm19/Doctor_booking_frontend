@@ -40,7 +40,7 @@ const AddTimeslots = ({ user, onUpdated }) => {
       ...formData,
       timeSlots: [
         ...formData.timeSlots,
-        { day: "", startTime: "", endTime: "" },
+        { day: "Monday", startTime: "", endTime: "" },
       ],
     });
   };

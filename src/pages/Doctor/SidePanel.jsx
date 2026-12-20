@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Loading from "../../componets/Loader/Loading";
 import { BASE_URL, getToken } from "../../config";
 import { toast } from "react-toastify";
-import { authContext } from "../../context/AuthContext.jsx";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import TimePicker from "react-time-picker";
@@ -15,10 +14,8 @@ import { HashLoader } from "react-spinners";
 const SidePanel = ({ doctorDetails }) => {
   const navigate = useNavigate();
 
-  const { user, role } = useContext(authContext);
   const [selectedDate, setSelectedDate] = useState();
   const [startTime, setStartTime] = useState(null);
-  const [endTime, setEndTime] = useState(null);
   const [isSlotAvailable, setIsSlotAvailable] = useState(false);
   const [loadingCheckAvailability, setLoadingCheckAvailability] =
     useState(false);
@@ -38,10 +35,7 @@ const SidePanel = ({ doctorDetails }) => {
     return <Loading />;
   }
   const { _id, ticketPrice, timeSlots, photo, name } = doctorDetails;
-  const amountInPaise = ticketPrice * 100;
   const razokey = "rzp_test_M9VQH9IQRRuHNb";
-  const currency = "INR";
-  const receiptId = "qwsaq1";
 
   const paymentHandler = async (e) => {
     setLoadingPayment(true);
@@ -56,9 +50,9 @@ const SidePanel = ({ doctorDetails }) => {
       const response = await fetch(`${BASE_URL}/users/payments`, {
         method: "POST",
         body: JSON.stringify({
-          amount: amountInPaise,
-          currency,
-          receipt: receiptId,
+          doctorId: _id,
+          date: moment(selectedDate).format("YYYY-MM-DD"),
+          startTime,
         }),
         headers: {
           Authorization: `Bearer ${getToken()}`,
@@ -68,29 +62,27 @@ const SidePanel = ({ doctorDetails }) => {
 
       const order = await response.json();
 
+      if (!response.ok) {
+        toast.error(order.message);
+        setIsSlotAvailable(false);
+        setLoadingPayment(false);
+        return;
+      }
+
       var options = {
         key: razokey,
-        amount: ticketPrice,
+        amount: order.amount,
         name: name,
         description: "Test Transaction",
         image: photo,
         order_id: order.id,
         handler: async function (response) {
-          const body = {
-            user: user._id,
-            doctor: _id,
-            amount: ticketPrice,
-            date: selectedDate,
-            startTime: startTime,
-            endTime: endTime,
-            ...response,
-          };
           try {
             const validateRes = await fetch(
               `${BASE_URL}/users/paymentverification`,
               {
                 method: "POST",
-                body: JSON.stringify(body),
+                body: JSON.stringify(response),
                 headers: {
                   Authorization: `Bearer ${getToken()}`,
                   "Content-Type": "application/json",
@@ -104,13 +96,21 @@ const SidePanel = ({ doctorDetails }) => {
             }
 
             if (!validateRes.ok) {
-              throw new Error(`HTTP error! Status: ${validateRes.status}`);
+              const { message } = await validateRes.json();
+              toast.error(message, { autoClose: false });
+              setIsSlotAvailable(false);
             }
-
-            const jsonRes = await validateRes.json();
           } catch (error) {
             console.error("Error verifying payment:", error);
+            toast.error("Could not confirm your booking. Please contact us", {
+              autoClose: false,
+            });
+          } finally {
+            setLoadingPayment(false);
           }
+        },
+        modal: {
+          ondismiss: () => setLoadingPayment(false),
         },
         prefill: {
           name: "medcare",
@@ -133,23 +133,19 @@ const SidePanel = ({ doctorDetails }) => {
       e.preventDefault();
     } catch (error) {
       console.error("Error processing payment:", error);
+      toast.error("Could not start the payment. Please try again");
       setLoadingPayment(false);
     }
   };
 
+  // A changed date or time has to be checked again
   const handleDateSelect = (date) => {
     setSelectedDate(date);
+    setIsSlotAvailable(false);
   };
   const handleStartTimeChange = (time) => {
     setStartTime(time);
-
-    if (time) {
-      const momentStartTime = moment(time, "HH:mm");
-      const momentEndTime = momentStartTime.clone().add(30, "minutes");
-      const formattedEndTime = momentEndTime.format("HH:mm");
-
-      setEndTime(formattedEndTime);
-    }
+    setIsSlotAvailable(false);
   };
 
   const handleCheckAvailability = async () => {
@@ -185,7 +181,12 @@ const SidePanel = ({ doctorDetails }) => {
       }
     } catch (error) {
       console.error("Error checking availability:", error);
-      toast.error("Error checking availability");
+      setIsSlotAvailable(false);
+      toast.error(
+        error.response?.status === 401
+          ? "Please log in to book an appointment"
+          : error.response?.data?.message || "Error checking availability"
+      );
     } finally {
       setLoadingCheckAvailability(false);
     }
@@ -222,7 +223,7 @@ const SidePanel = ({ doctorDetails }) => {
               className="border p-2 rounded-md w-full"
               format="DD-MM-YYYY"
               selected={selectedDate}
-              onChange={(date) => setSelectedDate(date)}
+              onChange={handleDateSelect}
               minDate={new Date()}
             />
           </div>

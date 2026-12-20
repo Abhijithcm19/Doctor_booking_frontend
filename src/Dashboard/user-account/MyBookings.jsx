@@ -80,7 +80,7 @@ const MyBookings = ({ user }) => {
           <p>Ticket Price: {appointment.ticketPrice}</p>
           <p>Status: {appointment.status}</p>
           <Link
-            to={`/doctors/${appointment._id}`}
+            to={`/doctors/${appointment.doctor}`}
             className="w-[44px] h-[44px] rounded-full border border-solid border-[#181A1E] 
             flex items-center justify-center group hover:bg-primaryColor hover:border-none"
           >
