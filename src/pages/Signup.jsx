@@ -10,6 +10,7 @@ const Signup = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewURL, setPrviewURL] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -29,11 +30,22 @@ const Signup = () => {
 
   const handleFileInputChange = async (event) => {
     const file = event.target.files[0];
-    const data = await uploadImageToCloudinary(file);
+    if (!file) return;
 
-    setPrviewURL(data.url);
-    setSelectedFile(data.url);
-    setFormData({ ...formData, photo: data.url });
+    setSelectedFile(null);
+    setUploading(true);
+    try {
+      const data = await uploadImageToCloudinary(file);
+
+      setPrviewURL(data.url);
+      setSelectedFile(data.url);
+      setFormData((prev) => ({ ...prev, photo: data.url }));
+    } catch (err) {
+      event.target.value = ""; // allow retrying the same file
+      toast.error(`Photo upload failed: ${err.message}`);
+    } finally {
+      setUploading(false);
+    }
   };
 
   const validateForm = () => {
@@ -82,18 +94,19 @@ const Signup = () => {
       return;
     }
 
-    if (!selectedFile) {
+    if (uploading) {
       toast.error("Please wait photo uploading");
+      return;
+    }
+
+    if (!selectedFile) {
+      toast.error("Please upload a photo");
       return;
     }
 
     setLoading(true);
 
     try {
-      const data = await uploadImageToCloudinary(selectedFile);
-
-      setFormData({ ...formData, photo: data.url });
-
       const res = await fetch(`${BASE_URL}/api/v1/auth/register`, {
         method: "post",
         headers: {

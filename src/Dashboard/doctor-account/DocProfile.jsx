@@ -62,7 +62,7 @@ const Profile = ({ user }) => {
         endDate: user.experiences.endDate,
         position: user.experiences.position,
         hospital: user.experiences.hospital,
-        hospital: user.experiences.year,
+        year: user.experiences.year,
       },
       bio: user.bio,
       timeSlots: {
@@ -98,10 +98,17 @@ const Profile = ({ user }) => {
 
   const handleFileInputChange = async (event) => {
     const file = event.target.files[0];
-    const data = await uploadImageToCloudinary(file);
+    if (!file) return;
 
-    setSelectedFile(data.url);
-    setFormData({ ...formData, photo: data.url });
+    try {
+      const data = await uploadImageToCloudinary(file);
+
+      setSelectedFile(data.url);
+      setFormData((prev) => ({ ...prev, photo: data.url }));
+    } catch (err) {
+      event.target.value = ""; // allow retrying the same file
+      toast.error(`Photo upload failed: ${err.message}`);
+    }
   };
 
   const submitHandler = async (event) => {

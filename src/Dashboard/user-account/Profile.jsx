@@ -36,10 +36,17 @@ const Profile = ({ user }) => {
 
   const handleFileInputChange = async (event) => {
     const file = event.target.files[0];
-    const data = await uploadImageToCloudinary(file);
+    if (!file) return;
 
-    setSelectedFile(data.url);
-    setFormData({ ...formData, photo: data.url });
+    try {
+      const data = await uploadImageToCloudinary(file);
+
+      setSelectedFile(data.url);
+      setFormData((prev) => ({ ...prev, photo: data.url }));
+    } catch (err) {
+      event.target.value = ""; // allow retrying the same file
+      toast.error(`Photo upload failed: ${err.message}`);
+    }
   };
 
   const submitHandler = async (event) => {
@@ -117,7 +124,7 @@ const Profile = ({ user }) => {
           <input
             type=""
             placeholder="bloodType"
-            name="password"
+            name="bloodType"
             value={formData.bloodType}
             onChange={handleInputChange}
             className="w-full pr-4 py-3 border-b border-solid border-[#0066ff61] focus:outline-none 

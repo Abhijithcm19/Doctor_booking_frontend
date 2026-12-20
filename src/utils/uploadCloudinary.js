@@ -14,6 +14,9 @@ const uploadImageToCloudinary = async file =>{
     })
 
     const data = await res.json()
+    if (!res.ok) {
+      throw new Error(data.error?.message || "Photo upload failed")
+    }
   return data
 } 
 
