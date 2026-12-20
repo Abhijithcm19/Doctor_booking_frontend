@@ -1,200 +1,92 @@
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { PencilIcon, UserPlusIcon } from "@heroicons/react/24/solid";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { toast } from "react-toastify";
 import adminApi from "../../utils/adminApi";
-import {
-  Card,
-  CardHeader,
-  Input,
-  Typography,
-  Button,
-  CardBody,
-  Chip,
-  CardFooter,
-  Tabs,
-  TabsHeader,
-  Tab,
-  Avatar,
-  IconButton,
-  Tooltip,
-} from "@material-tailwind/react";
+import useAdminList from "../../hooks/useAdminList";
+import AdminTable, {
+  Missing,
+  Person,
+  Status,
+  TableButton,
+} from "../../componets/Admin/AdminTable";
 
-const TABS = [
-  {
-    label: "All",
-    value: "all",
-  },
-  {
-    label: "Monitored",
-    value: "monitored",
-  },
-  {
-    label: "Unmonitored",
-    value: "unmonitored",
-  },
+const FILTERS = [
+  { label: "All", match: () => true },
+  { label: "Active", match: (user) => !user.isBlocked },
+  { label: "Blocked", match: (user) => user.isBlocked },
 ];
 
-const TABLE_HEAD = ["Name", "Email", "Status", ""];
+const UserList = () => {
+  const { rows, status, reload } = useAdminList(
+    "/users",
+    (body) => body.AllUsers
+  );
+  const [savingId, setSavingId] = useState(null);
 
-const userList = () => {
-  const [userData, setUserData] = useState([]);
-  const [status, setStatus] = useState("loading");
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await adminApi.get("/users");
-        setUserData(response.data.AllUsers);
-        setStatus("ready");
-      } catch (error) {
-        setStatus("error");
-        console.error("Error fetching user data:", error);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  const handleToggleBlock = async (_id) => {
+  const toggleBlock = async ({ _id, name, isBlocked }) => {
+    setSavingId(_id);
     try {
       await adminApi.put(`/users/block-toggle/${_id}`);
-
-      const response = await adminApi.get("/users");
-      setUserData(response.data.AllUsers);
+      toast.success(`${name} ${isBlocked ? "unblocked" : "blocked"}`);
+      await reload();
     } catch (error) {
-      console.error("Error toggling user approval status:", error);
+      console.error("Error changing the block status:", error);
+      toast.error(`Could not update ${name}. Please try again.`);
+    } finally {
+      setSavingId(null);
     }
   };
-  if (status === "loading") {
-    return <div>Loading...</div>;
-  }
-  if (status === "error") {
-    return <div>Could not load the patients. Please refresh the page.</div>;
-  }
-  if (userData.length === 0) {
-    return <div>No patients yet</div>;
-  }
-  return (
-    <Card className="h-full w-full">
-      <CardHeader floated={false} shadow={false} className="rounded-none">
-        <div className="mb-8 flex items-center justify-between gap-8">
-          <div>
-            <Typography variant="h5" color="blue-gray">
-              Patient list
-            </Typography>
-            <Typography color="gray" className="mt-1 font-normal">
-              See information about all Patient
-            </Typography>
-          </div>
-        </div>
-        <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-          <Tabs value="all" className="w-full md:w-max">
-            <TabsHeader>
-              {TABS.map(({ label, value }) => (
-                <Tab key={value} value={value}>
-                  &nbsp;&nbsp;{label}&nbsp;&nbsp;
-                </Tab>
-              ))}
-            </TabsHeader>
-          </Tabs>
-          <div className="w-full md:w-72">
-            <Input
-              label="Search"
-              icon={<MagnifyingGlassIcon className="h-5 w-5" />}
-            />
-          </div>
-        </div>
-      </CardHeader>
-      <CardBody className="overflow-scroll px-0">
-        <table className="mt-4 w-full min-w-max table-auto text-left">
-          <thead>
-            <tr>
-              {TABLE_HEAD.map((head) => (
-                <th
-                  key={head}
-                  className="border-y border-blue-gray-100 bg-blue-gray-50/50 p-4"
-                >
-                  <Typography
-                    variant="small"
-                    color="blue-gray"
-                    className="font-normal leading-none opacity-70"
-                  >
-                    {head}
-                  </Typography>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {userData.map(({ _id, photo, name, email, isBlocked }, index) => {
-              const isLast = index === userData.length - 1;
-              const classes = isLast
-                ? "p-4"
-                : "p-4 border-b border-blue-gray-50";
 
-              return (
-                <tr key={_id}>
-                  <td className={classes}>
-                    <div className="flex items-center gap-3">
-                      <Avatar src={photo} alt={name} size="sm" />
-                      <div className="flex flex-col">
-                        <Typography
-                          variant="small"
-                          color="blue-gray"
-                          className="font-normal"
-                        >
-                          {name}
-                        </Typography>
-                        <Typography
-                          variant="small"
-                          color="blue-gray"
-                          className="font-normal opacity-70"
-                        >
-                          {email}
-                        </Typography>
-                      </div>
-                    </div>
-                  </td>
-                  <td className={classes}>
-                    <div className="w-max">
-                      <Chip
-                        variant="ghost"
-                        size="sm"
-                        value={isBlocked ? "Blocked" : "Unblocked"}
-                        color={isBlocked ? "red" : "green"}
-                      />
-                    </div>
-                  </td>
-                  <td className={classes}>
-                    <Button
-                      variant="outlined"
-                      size="sm"
-                      onClick={() => handleToggleBlock(_id)}
-                    >
-                      {isBlocked ? "Unblock" : "Block"}
-                    </Button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </CardBody>
-      <CardFooter className="flex items-center justify-between border-t border-blue-gray-50 p-4">
-        <Typography variant="small" color="blue-gray" className="font-normal">
-          Page 1 of 10
-        </Typography>
-        <div className="flex gap-2">
-          <Button variant="outlined" size="sm">
-            Previous
-          </Button>
-          <Button variant="outlined" size="sm">
-            Next
-          </Button>
-        </div>
-      </CardFooter>
-    </Card>
+  const columns = [
+    { label: "Patient", render: (user) => <Person {...user} /> },
+    { label: "Phone", render: ({ phone }) => phone || <Missing /> },
+    {
+      label: "Gender",
+      render: ({ gender }) =>
+        gender ? <span className="capitalize">{gender}</span> : <Missing />,
+    },
+    {
+      label: "Joined",
+      render: ({ createdAt }) =>
+        new Date(createdAt).toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }),
+    },
+    {
+      label: "Status",
+      render: ({ isBlocked }) => (
+        <Status type={isBlocked ? "bad" : "good"}>
+          {isBlocked ? "Blocked" : "Active"}
+        </Status>
+      ),
+    },
+    {
+      label: "Action",
+      action: true,
+      render: (user) => (
+        <TableButton
+          tone={user.isBlocked ? "plain" : "danger"}
+          disabled={savingId === user._id}
+          onClick={() => toggleBlock(user)}
+        >
+          {user.isBlocked ? "Unblock" : "Block"}
+        </TableButton>
+      ),
+    },
+  ];
+
+  return (
+    <AdminTable
+      title="Patients"
+      noun="patients"
+      columns={columns}
+      rows={rows}
+      status={status}
+      filters={FILTERS}
+      searchText={({ name, email, phone }) => `${name} ${email} ${phone || ""}`}
+    />
   );
 };
 
-export default userList;
+export default UserList;

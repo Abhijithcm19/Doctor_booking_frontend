@@ -1,235 +1,109 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { toast } from "react-toastify";
 import adminApi from "../../utils/adminApi";
+import useAdminList from "../../hooks/useAdminList";
+import AdminTable, {
+  Missing,
+  Person,
+  Status,
+  TableButton,
+} from "../../componets/Admin/AdminTable";
 
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { PencilIcon, UserPlusIcon } from "@heroicons/react/24/solid";
-import {
-  Card,
-  CardHeader,
-  Input,
-  Typography,
-  Button,
-  CardBody,
-  Chip,
-  CardFooter,
-  Tabs,
-  TabsHeader,
-  Tab,
-  Avatar,
-  IconButton,
-  Tooltip,
-} from "@material-tailwind/react";
+const STATUS = {
+  approved: { type: "good", text: "Approved" },
+  pending: { type: "waiting", text: "Pending" },
+  cancelled: { type: "bad", text: "Cancelled" },
+};
 
-const TABS = [
-  {
-    label: "All",
-    value: "all",
-  },
-  {
-    label: "Monitored",
-    value: "monitored",
-  },
-  {
-    label: "Unmonitored",
-    value: "unmonitored",
-  },
+const FILTERS = [
+  { label: "All", match: () => true },
+  ...Object.entries(STATUS).map(([value, { text }]) => ({
+    label: text,
+    match: (doctor) => doctor.isApproved === value,
+  })),
 ];
 
-const TABLE_HEAD = ["Name", "Experiences", "Qualifications", "Status"];
+const DoctorList = () => {
+  const { rows, status, reload } = useAdminList("/doctors", (body) => body.data);
+  const [savingId, setSavingId] = useState(null);
 
-const doctorList = () => {
-  const [doctorData, setDoctorData] = useState([]);
-  const [status, setStatus] = useState("loading");
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await adminApi.get("/doctors");
-        setDoctorData(response.data.data);
-        setStatus("ready");
-      } catch (error) {
-        setStatus("error");
-        console.error("Error fetching doctor data:", error);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  const handleToggleApproval = async (_id, isApproved) => {
+  const toggleApproval = async ({ _id, name, isApproved }) => {
+    setSavingId(_id);
     try {
-      const updatedStatus =
-        isApproved === "Approved" ? "cancelled" : "approved";
-      await adminApi.put(`/doctors/${_id}`, {
-        updatedStatus,
-      });
-
-      const response = await adminApi.get("/doctors");
-      setDoctorData(response.data.data);
+      await adminApi.put(`/doctors/${_id}`);
+      toast.success(
+        isApproved === "approved"
+          ? `Approval cancelled for ${name}`
+          : `${name} approved`
+      );
+      await reload();
     } catch (error) {
-      console.error("Error toggling doctor approval status:", error);
+      console.error("Error changing the approval status:", error);
+      toast.error(`Could not update ${name}. Please try again.`);
+    } finally {
+      setSavingId(null);
     }
   };
 
-  if (status === "loading") {
-    return <div>Loading...</div>;
-  }
-  if (status === "error") {
-    return <div>Could not load the doctors. Please refresh the page.</div>;
-  }
-  if (doctorData.length === 0) {
-    return <div>No doctors yet</div>;
-  }
+  const columns = [
+    { label: "Doctor", render: (doctor) => <Person {...doctor} /> },
+    {
+      label: "Qualification",
+      render: ({ qualifications }) => qualifications?.[0]?.degree || <Missing />,
+    },
+    {
+      label: "Experience",
+      render: ({ experiences }) => {
+        const years = experiences?.[0]?.year;
+        return years ? (
+          `${years} ${years === "1" ? "year" : "years"}`
+        ) : (
+          <Missing />
+        );
+      },
+    },
+    {
+      label: "Fee",
+      render: ({ ticketPrice }) =>
+        ticketPrice ? `₹${ticketPrice.toLocaleString("en-IN")}` : <Missing />,
+    },
+    {
+      label: "Status",
+      render: ({ isApproved }) => (
+        <Status type={STATUS[isApproved].type}>{STATUS[isApproved].text}</Status>
+      ),
+    },
+    {
+      label: "Action",
+      action: true,
+      render: (doctor) => {
+        const approved = doctor.isApproved === "approved";
+        return (
+          <TableButton
+            tone={approved ? "danger" : "plain"}
+            disabled={savingId === doctor._id}
+            onClick={() => toggleApproval(doctor)}
+          >
+            {approved ? "Cancel approval" : "Approve"}
+          </TableButton>
+        );
+      },
+    },
+  ];
 
   return (
-    <div className="flex justify-center items-center ">
-      <Card>
-        <CardHeader floated={false} shadow={false} className="rounded-none">
-          <div className="mb-8 flex items-center justify-between gap-8">
-            <div>
-              <Typography variant="h5" color="blue-gray">
-                Doctor list
-              </Typography>
-              <Typography color="gray" className="mt-1 font-normal">
-                See information about all Doctor
-              </Typography>
-            </div>
-          </div>
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <Tabs value="all" className="w-full md:w-max">
-              <TabsHeader>
-                {TABS.map(({ label, value }) => (
-                  <Tab key={value} value={value}>
-                    &nbsp;&nbsp;{label}&nbsp;&nbsp;
-                  </Tab>
-                ))}
-              </TabsHeader>
-            </Tabs>
-            <div className="w-full md:w-72">
-              <Input
-                label="Search"
-                icon={<MagnifyingGlassIcon className="h-5 w-5" />}
-              />
-            </div>
-          </div>
-        </CardHeader>
-        <CardBody className="overflow-scroll px-0">
-          <table className="mt-4 w-full min-w-max table-auto text-left">
-            <thead>
-              {TABLE_HEAD.map((head) => (
-                <th
-                  key={head}
-                  className="border-y border-blue-gray-100 bg-blue-gray-50/50 p-4"
-                >
-                  <Typography
-                    variant="small"
-                    color="blue-gray"
-                    className="font-normal leading-none opacity-70"
-                  >
-                    {head}
-                  </Typography>
-                </th>
-              ))}
-            </thead>
-            <tbody>
-              {doctorData.map(
-                (
-                  {
-                    _id,
-                    photo,
-                    name,
-                    email,
-                    experiences,
-                    qualifications,
-                    isApproved,
-                  },
-                  index
-                ) => {
-                  const isLast = index === doctorData.length - 1;
-                  const classes = isLast
-                    ? "p-4"
-                    : "p-4 border-b border-blue-gray-50";
-
-                  return (
-                    <tr key={_id}>
-                      <td className={classes}>
-                        <div className="flex items-center gap-3">
-                          <Avatar src={photo} alt={name} size="sm" />
-                          <div className="flex flex-col">
-                            <Typography
-                              variant="small"
-                              color="blue-gray"
-                              className="font-normal"
-                            >
-                              {name}
-                            </Typography>
-                            <Typography
-                              variant="small"
-                              color="blue-gray"
-                              className="font-normal opacity-70"
-                            >
-                              {email}
-                            </Typography>
-                          </div>
-                        </div>
-                      </td>
-                      <td className={classes}>
-                        <Typography
-                          variant="small"
-                          color="blue-gray"
-                          className="font-normal"
-                        >
-                          {experiences.year}
-                        </Typography>
-                      </td>
-                      <td className={classes}>
-                        <Typography
-                          variant="small"
-                          color="blue-gray"
-                          className="font-normal"
-                        >
-                          {qualifications.degree}
-                        </Typography>
-                      </td>
-                      <td className={classes}>
-                        <div className="w-max">
-                          <Button
-                            variant="outlined"
-                            size="sm"
-                            color={
-                              isApproved === "Approved" ? "green" : "blue-gray"
-                            }
-                            onClick={() =>
-                              handleToggleApproval(_id, isApproved)
-                            }
-                          >
-                            {isApproved}
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                }
-              )}
-            </tbody>
-          </table>
-        </CardBody>
-        <CardFooter className="flex items-center justify-between border-t border-blue-gray-50 p-4">
-          <Typography variant="small" color="blue-gray" className="font-normal">
-            Page 1 of 10
-          </Typography>
-          <div className="flex gap-2">
-            <Button variant="outlined" size="sm">
-              Previous
-            </Button>
-            <Button variant="outlined" size="sm">
-              Next
-            </Button>
-          </div>
-        </CardFooter>
-      </Card>
-    </div>
+    <AdminTable
+      title="Doctors"
+      noun="doctors"
+      columns={columns}
+      rows={rows}
+      status={status}
+      filters={FILTERS}
+      searchText={({ name, email, qualifications }) =>
+        `${name} ${email} ${qualifications?.[0]?.degree || ""}`
+      }
+    />
   );
 };
 
-export default doctorList;
+export default DoctorList;

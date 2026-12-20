@@ -1,16 +1,19 @@
-import React from "react";
-import "../../assets/Style/loginstyle.css";
-import { BsSearch, BsJustify } from "react-icons/bs";
+import { BsList } from "react-icons/bs";
+import logo from "../../assets/images/logo.png";
 
-function Header({ OpenSidebar }) {
+// Top bar for phones and tablets; on wide screens the sidebar is always there
+function Header({ onOpenMenu }) {
   return (
-    <header className="adminheader">
-      <div className="menu-icon">
-        <BsJustify className="icon" onClick={OpenSidebar} />
-      </div>
-      <div className="header-left">
-        <BsSearch className="icon" />
-      </div>
+    <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b-2 border-primaryColor bg-white px-4 sm:px-6 lg:hidden">
+      <img src={logo} alt="Medimate" />
+      <button
+        type="button"
+        aria-label="Open menu"
+        onClick={onOpenMenu}
+        className="-mr-2 flex h-11 w-11 items-center justify-center text-[28px] text-headingColor"
+      >
+        <BsList />
+      </button>
     </header>
   );
 }

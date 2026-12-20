@@ -1,97 +1,79 @@
-import { Card, Typography } from "@material-tailwind/react";
+import useAdminList from "../../hooks/useAdminList";
+import AdminTable, {
+  Missing,
+  Person,
+  Status,
+} from "../../componets/Admin/AdminTable";
 
-const TABLE_HEAD = ["Name", "Job", "Employed", ""];
+const isUpcoming = ({ appointmentDate }) =>
+  new Date(appointmentDate) > new Date();
 
-const TABLE_ROWS = [
-  {
-    name: "John Michael",
-    job: "Manager",
-    date: "23/04/18",
-  },
-  {
-    name: "Alexa Liras",
-    job: "Developer",
-    date: "23/04/18",
-  },
-  {
-    name: "Laurent Perrier",
-    job: "Executive",
-    date: "19/09/17",
-  },
-  {
-    name: "Michael Levi",
-    job: "Developer",
-    date: "24/12/08",
-  },
-  {
-    name: "Richard Gran",
-    job: "Manager",
-    date: "04/10/21",
-  },
+const FILTERS = [
+  { label: "All", match: () => true },
+  { label: "Upcoming", match: isUpcoming },
+  { label: "Past", match: (booking) => !isUpcoming(booking) },
 ];
-const booking = () => {
-  return (
-    <Card className="h-full w-full overflow-scroll">
-      <table className="w-full min-w-max table-auto text-left">
-        <thead>
-          <tr>
-            {TABLE_HEAD.map((head) => (
-              <th
-                key={head}
-                className="border-b border-blue-gray-100 bg-blue-gray-50 p-4"
-              >
-                <Typography
-                  variant="small"
-                  color="blue-gray"
-                  className="font-normal leading-none opacity-70"
-                >
-                  {head}
-                </Typography>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {TABLE_ROWS.map(({ name, job, date }, index) => {
-            const isLast = index === TABLE_ROWS.length - 1;
-            const classes = isLast ? "p-4" : "p-4 border-b border-blue-gray-50";
 
-            return (
-              <tr key={name}>
-                <td className={classes}>
-                  <Typography
-                    variant="small"
-                    color="blue-gray"
-                    className="font-normal"
-                  >
-                    {name}
-                  </Typography>
-                </td>
-                <td className={classes}>
-                  <Typography
-                    variant="small"
-                    color="blue-gray"
-                    className="font-normal"
-                  >
-                    {job}
-                  </Typography>
-                </td>
-                <td className={classes}>
-                  <Typography
-                    variant="small"
-                    color="blue-gray"
-                    className="font-normal"
-                  >
-                    {date}
-                  </Typography>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </Card>
+const Booking = () => {
+  const { rows, status } = useAdminList("/bookings", (body) => body.data);
+
+  const columns = [
+    {
+      label: "Patient",
+      render: ({ user }) =>
+        user ? <Person {...user} /> : <Missing>Deleted account</Missing>,
+    },
+    {
+      label: "Doctor",
+      render: ({ doctor }) =>
+        doctor?.name || <Missing>Deleted account</Missing>,
+    },
+    {
+      label: "Appointment",
+      render: ({ appointmentDate }) =>
+        new Date(appointmentDate).toLocaleString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        }),
+    },
+    { label: "Paid", render: ({ ticketPrice }) => `₹${ticketPrice}` },
+    {
+      label: "Payment ID",
+      render: ({ razorpay_payment_id }) => (
+        <span className="text-[14px] [overflow-wrap:anywhere]">
+          {razorpay_payment_id}
+        </span>
+      ),
+    },
+    {
+      label: "Status",
+      render: (booking) =>
+        isUpcoming(booking) ? (
+          <Status type="good">Upcoming</Status>
+        ) : (
+          <Status type="waiting">Past</Status>
+        ),
+    },
+  ];
+
+  return (
+    <AdminTable
+      title="Bookings"
+      noun="bookings"
+      columns={columns}
+      rows={rows}
+      status={status}
+      filters={FILTERS}
+      searchText={({ user, doctor, razorpay_payment_id }) =>
+        `${user?.name || ""} ${user?.email || ""} ${
+          doctor?.name || ""
+        } ${razorpay_payment_id}`
+      }
+    />
   );
 };
 
-export default booking;
+export default Booking;

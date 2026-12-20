@@ -1,238 +1,137 @@
-import { useState, useEffect } from "react";
-import adminApi from "../../utils/adminApi";
-import { Link, useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
 import { toast } from "react-toastify";
+import adminApi from "../../utils/adminApi";
+import useAdminList from "../../hooks/useAdminList";
+import AdminTable, { TableButton } from "../../componets/Admin/AdminTable";
 
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { PencilIcon, UserPlusIcon } from "@heroicons/react/24/solid";
-import {
-  Card,
-  CardHeader,
-  Input,
-  Typography,
-  Button,
-  CardBody,
-  Chip,
-  CardFooter,
-  Tabs,
-  TabsHeader,
-  Tab,
-  Avatar,
-  IconButton,
-  Tooltip,
-} from "@material-tailwind/react";
+const EMPTY = { name: "", discription: "" };
+const FIELD =
+  "mt-1 w-full border-b border-solid border-[#0066ff61] bg-transparent py-2.5 text-[16px] font-normal leading-7 text-headingColor placeholder:text-textColor focus:border-primaryColor focus:outline-none";
 
-const TABS = [
-  {
-    label: "All",
-    value: "all",
-  },
-  {
-    label: "Monitored",
-    value: "monitored",
-  },
-  {
-    label: "Unmonitored",
-    value: "unmonitored",
-  },
-];
-
-const TABLE_HEAD = ["SERVICE NAME", "DESCRIPTION", "ACTION", ""];
-
-const addServices = () => {
-  const [formData, setFormData] = useState({
-    zname: "",
-    discription: "",
-  });
-  const [serviceName, setServiceName] = useState("");
-  const [description, setDescription] = useState("");
-  const [services, setServices] = useState([]);
-
-  useEffect(() => {
-    const fetchServices = async () => {
-      try {
-        const response = await adminApi.get("/services");
-        setServices(response.data);
-      } catch (error) {
-        console.error("Error fetching services:", error);
-      }
-    };
-
-    fetchServices();
-  }, []);
+const AddServices = () => {
+  const { rows, status, reload } = useAdminList("/services");
+  const [formData, setFormData] = useState(EMPTY);
+  const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const nameInput = useRef(null);
 
   const handleInputChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const startEditing = ({ _id, name, discription }) => {
+    setEditingId(_id);
+    setFormData({ name, discription });
+    nameInput.current.focus();
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setFormData(EMPTY);
+  };
+
   const submitHandler = async (event) => {
     event.preventDefault();
+    setSaving(true);
 
     try {
-      const res = await adminApi.post("/services", {
-        name: formData.name,
-        discription: formData.discription,
-        isBlocked: false,
-      });
-
-      if (res.status === 201) {
-        toast.success("Service added successfully");
-        const updatedServices = await adminApi.get("/services");
-        setServices(updatedServices.data);
+      if (editingId) {
+        await adminApi.put(`/services/${editingId}`, formData);
       } else {
-        throw new Error("Unable to add service");
+        await adminApi.post("/services", { ...formData, isBlocked: false });
       }
-    } catch (err) {
-      console.error("Error adding service:", err);
-      toast.error("Error adding service. Please try again.");
+      toast.success(`Service ${editingId ? "updated" : "added"} successfully`);
+      resetForm();
+      await reload();
+    } catch (error) {
+      console.error("Error saving service:", error);
+      toast.error("Could not save the service. Is the name already used?");
+    } finally {
+      setSaving(false);
     }
   };
 
-  if (!Array.isArray(services)) {
-    return <div>Loading...</div>;
-  }
+  const columns = [
+    {
+      label: "Service",
+      render: ({ name }) => (
+        <span className="font-semibold text-headingColor">{name}</span>
+      ),
+    },
+    {
+      label: "Description",
+      render: ({ discription }) => (
+        <p className="max-w-[60ch] break-words">{discription}</p>
+      ),
+    },
+    {
+      label: "Action",
+      action: true,
+      render: (service) => (
+        <TableButton onClick={() => startEditing(service)}>Edit</TableButton>
+      ),
+    },
+  ];
+
   return (
-    <div className="flex justify-center items-center ">
-      <Card>
-        <CardHeader floated={false} shadow={false} className="rounded-none">
-          <div className="mb-8 flex items-center justify-between gap-8">
-            <div>
-              <Typography variant="h5" color="blue-gray">
-                services list
-              </Typography>
-              <Typography
-                color="gray"
-                className="mt-1 font-normal"
-              ></Typography>
-            </div>
-            <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-              <div className="w-72">
-                <form onSubmit={submitHandler}>
-                  <input
-                    name="name"
-                    placeholder="Service name"
-                    value={formData.name}
-                    onChange={handleInputChange}
-                  />
-                  <textarea
-                    name="discription"
-                    placeholder="Description"
-                    value={formData.discription}
-                    onChange={handleInputChange}
-                    rows={4}
-                    cols={50}
-                  />
+    <>
+      <form
+        onSubmit={submitHandler}
+        className="mb-10 grid gap-5 bg-[#f2f7ff] p-5 lg:grid-cols-[1fr_2fr_auto] lg:items-end"
+      >
+        <label className="font-semibold text-headingColor">
+          {editingId ? "Edit service name" : "New service name"}
+          <input
+            ref={nameInput}
+            name="name"
+            required
+            placeholder="Cardiology"
+            value={formData.name}
+            onChange={handleInputChange}
+            className={FIELD}
+          />
+        </label>
+        <label className="font-semibold text-headingColor">
+          Description
+          <input
+            name="discription"
+            required
+            placeholder="What patients can get treated"
+            value={formData.discription}
+            onChange={handleInputChange}
+            className={FIELD}
+          />
+        </label>
+        <div className="flex gap-3">
+          <button
+            type="submit"
+            disabled={saving}
+            className="min-h-[44px] whitespace-nowrap rounded bg-primaryColor px-6 font-semibold text-white hover:bg-[#0052cc] disabled:opacity-50"
+          >
+            {editingId ? "Save changes" : "Add service"}
+          </button>
+          {editingId && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="min-h-[44px] px-2 font-semibold text-textColor hover:text-headingColor"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
 
-                  <Button
-                    type="submit"
-                    className="flex items-center gap-3"
-                    size="sm"
-                  >
-                    <UserPlusIcon strokeWidth={2} className="h-4 w-4" /> Add
-                    service
-                  </Button>
-                </form>
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <Tabs value="all" className="w-full md:w-max">
-              <TabsHeader>
-                {TABS.map(({ label, value }) => (
-                  <Tab key={value} value={value}>
-                    &nbsp;&nbsp;{label}&nbsp;&nbsp;
-                  </Tab>
-                ))}
-              </TabsHeader>
-            </Tabs>
-            <div className="w-full md:w-72">
-              <Input
-                label="Search"
-                icon={<MagnifyingGlassIcon className="h-5 w-5" />}
-              />
-            </div>
-          </div>
-        </CardHeader>
-        <CardBody className="overflow-scroll px-0">
-          <table className="mt-4 w-full min-w-max table-auto text-left">
-            <thead>
-              {TABLE_HEAD.map((head) => (
-                <th
-                  key={head}
-                  className="border-y border-blue-gray-100 bg-blue-gray-50/50 p-4"
-                >
-                  <Typography
-                    variant="small"
-                    color="blue-gray"
-                    className="font-normal leading-none opacity-70"
-                  >
-                    {head}
-                  </Typography>
-                </th>
-              ))}
-            </thead>
-            <tbody>
-              {services.map(({ _id, name, discription }, index) => {
-                const isLast = index === services.length - 1;
-                const classes = isLast
-                  ? "p-4"
-                  : "p-4 border-b border-blue-gray-50";
-
-                return (
-                  <tr key={_id}>
-                    <td className={classes}>
-                      <div className="flex items-center gap-3">
-                        <div className="flex flex-col">
-                          <Typography
-                            variant="small"
-                            color="blue-gray"
-                            className="font-normal"
-                          >
-                            {name}
-                          </Typography>
-                        </div>
-                      </div>
-                    </td>
-                    <td className={classes}>
-                      <div className="flex flex-col">
-                        <Typography
-                          variant="small"
-                          color="blue-gray"
-                          className="font-normal"
-                        >
-                          {discription}
-                        </Typography>
-                      </div>
-                    </td>
-                    <td className={classes}>
-                      <div className="w-max">
-                        <Button variant="outlined" size="sm">
-                          EDIT{" "}
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </CardBody>
-        <CardFooter className="flex items-center justify-between border-t border-blue-gray-50 p-4">
-          <Typography variant="small" color="blue-gray" className="font-normal">
-            Page 1 of 10
-          </Typography>
-          <div className="flex gap-2">
-            <Button variant="outlined" size="sm">
-              Previous
-            </Button>
-            <Button variant="outlined" size="sm">
-              Next
-            </Button>
-          </div>
-        </CardFooter>
-      </Card>
-    </div>
+      <AdminTable
+        title="Services"
+        noun="services"
+        columns={columns}
+        rows={rows}
+        status={status}
+        searchText={({ name, discription }) => `${name} ${discription}`}
+      />
+    </>
   );
 };
 
-export default addServices;
+export default AddServices;

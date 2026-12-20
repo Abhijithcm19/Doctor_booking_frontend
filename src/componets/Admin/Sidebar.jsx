@@ -1,68 +1,83 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { clearAdminToken } from "../../utils/adminApi";
-import "../../assets/Style/loginstyle.css";
+import { Link, NavLink } from "react-router-dom";
 import {
-  BsFillLungsFill,
-  BsGrid1X2Fill,
-  BsCapsule,
-  BsPeopleFill,
-  BsFillGrid3X3GapFill,
-  BsListCheck,
-  BsMenuButtonWideFill,
-  BsFillGearFill,
+  BsCalendarCheck,
+  BsClipboard2Pulse,
+  BsGrid1X2,
+  BsPeople,
+  BsPersonBadge,
+  BsXLg,
 } from "react-icons/bs";
 import { MdLogout } from "react-icons/md";
+import { clearAdminToken } from "../../utils/adminApi";
+import logo from "../../assets/images/logo.png";
 
-function Sidebar({ openSidebarToggle, OpenSidebar }) {
+const LINKS = [
+  { to: "/admin", text: "Dashboard", Icon: BsGrid1X2 },
+  { to: "/admin/doctors", text: "Doctors", Icon: BsPersonBadge },
+  { to: "/admin/users", text: "Patients", Icon: BsPeople },
+  { to: "/admin/services", text: "Services", Icon: BsClipboard2Pulse },
+  { to: "/admin/bookings", text: "Bookings", Icon: BsCalendarCheck },
+];
+
+const ITEM =
+  "flex min-h-[48px] items-center gap-3 px-6 text-[16px] font-semibold";
+
+function Sidebar({ open, onClose }) {
   return (
-    <aside
-      id="sidebar"
-      className={openSidebarToggle ? "sidebar-responsive" : ""}
-    >
-      <div className="sidebar-title">
-        <div className="sidebar-brand">
-          <BsFillLungsFill className="icon_header" /> MediBook
+    <>
+      {open && (
+        <div
+          className="fixed inset-0 z-20 bg-headingColor/50 lg:hidden"
+          onClick={onClose}
+        />
+      )}
+      <aside
+        id="sidebar"
+        className={`fixed inset-y-0 left-0 z-30 w-60 flex-col overflow-y-auto bg-primaryColor lg:flex ${
+          open ? "flex" : "hidden"
+        }`}
+      >
+        <div className="flex h-16 shrink-0 items-center justify-between border-r border-[#d5e0ef] bg-white pl-6 pr-2 lg:h-20">
+          <img src={logo} alt="Medimate" />
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={onClose}
+            className="flex h-11 w-11 items-center justify-center text-[18px] text-headingColor lg:hidden"
+          >
+            <BsXLg />
+          </button>
         </div>
-        <span className="icon close_icon" onClick={OpenSidebar}>
-          X
-        </span>
-      </div>
 
-      <ul className="sidebar-list">
-        <li className="sidebar-list-item">
-          <Link to="/admin">
-            <BsGrid1X2Fill className="icon" /> Dashboard
+        <nav className="mt-4 flex flex-1 flex-col" onClick={onClose}>
+          {LINKS.map(({ to, text, Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end
+              className={({ isActive }) =>
+                `${ITEM} ${
+                  isActive
+                    ? "bg-white text-primaryColor"
+                    : "text-white hover:bg-[#0052cc]"
+                }`
+              }
+            >
+              <Icon className="text-[20px]" />
+              {text}
+            </NavLink>
+          ))}
+          <Link
+            to="/admin/login"
+            onClick={clearAdminToken}
+            className={`${ITEM} mb-4 mt-auto text-white hover:bg-[#0052cc]`}
+          >
+            <MdLogout className="text-[20px]" />
+            Logout
           </Link>
-        </li>
-        <li className="sidebar-list-item">
-          <Link to="/admin/doctors">
-            <BsCapsule className="icon" /> Doctors Management
-          </Link>
-        </li>
-        <li className="sidebar-list-item">
-          <Link to="/admin/users">
-            <BsPeopleFill className="icon" /> Patient Management
-          </Link>
-        </li>
-        <li className="sidebar-list-item">
-          <Link to="/admin/services">
-            <BsMenuButtonWideFill className="icon" /> Get Services
-          </Link>
-        </li>
-        <li className="sidebar-list-item">
-          <Link to="/admin/bookings">
-            <BsListCheck className="icon" /> Booking
-          </Link>
-        </li>
-
-        <li className="sidebar-list-item">
-          <Link to="/admin/login" onClick={clearAdminToken}>
-            <MdLogout className="icon" /> Logout
-          </Link>
-        </li>
-      </ul>
-    </aside>
+        </nav>
+      </aside>
+    </>
   );
 }
 

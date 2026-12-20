@@ -4,6 +4,7 @@ import { BASE_URL } from "../../config.js";
 import { useNavigate } from "react-router-dom";
 import { saveAdminToken } from "../../utils/adminApi";
 
+import logo from "../../assets/images/logo.png";
 import loginImg from "../../assets/images/log2.jpg";
 
 export default function Login() {
@@ -51,28 +52,38 @@ export default function Login() {
         <img className="w-full h-full object-cover" src={loginImg} alt="" />
       </div>
 
-      <div className="bg-gray-800 flex flex-col justify-center">
+      <div className="flex flex-col justify-center bg-white px-5">
         <form
-          className="max-w-[400px] w-full mx-auto rounded-lg bg-gray-900 p-8 px-8"
+          className="mx-auto w-full max-w-[400px]"
           onSubmit={submitHandler}
         >
-          <h2 className="text-4xl dark:text-white font-bold text-center">
-            SIGN IN
-          </h2>
-          <div className="flex flex-col text-gray-400 py-2">
-            <label>email</label>
+          <img src={logo} alt="Medimate" />
+          <h1 className="mb-6 mt-8 text-[26px] font-bold leading-9 text-headingColor">
+            Admin login
+          </h1>
+          <div className="flex flex-col py-3">
+            <label htmlFor="email" className="font-semibold text-headingColor">
+              Email
+            </label>
             <input
-              className="rounded-lg bg-gray-700 mt-2 p-2 focus:border-blue-500 focus:bg-gray-800 focus:outline-none"
+              className="border-b border-solid border-[#0066ff61] bg-transparent py-3 text-[16px] text-headingColor focus:border-primaryColor focus:outline-none"
+              id="email"
               type="email"
               name="email"
               value={formData.email}
               onChange={handleInputChange}
             />
           </div>
-          <div className="flex flex-col text-gray-400 py-2">
-            <label>Password</label>
+          <div className="flex flex-col py-3">
+            <label
+              htmlFor="password"
+              className="font-semibold text-headingColor"
+            >
+              Password
+            </label>
             <input
-              className="p-2 rounded-lg bg-gray-700 mt-2 focus:border-blue-500 focus:bg-gray-800 focus:outline-none"
+              className="border-b border-solid border-[#0066ff61] bg-transparent py-3 text-[16px] text-headingColor focus:border-primaryColor focus:outline-none"
+              id="password"
               type="password"
               name="password"
               value={formData.password}
@@ -82,9 +93,9 @@ export default function Login() {
 
           <button
             type="submit"
-            className="w-full my-5 py-2 bg-teal-500 shadow-lg shadow-teal-500/50 hover:shadow-teal-500/40 text-white font-semibold rounded-lg"
+            className="mt-7 min-h-[48px] w-full rounded bg-primaryColor text-[18px] font-semibold text-white hover:bg-[#0052cc]"
           >
-            SIGNIN
+            Login
           </button>
         </form>
       </div>
