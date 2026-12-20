@@ -61,16 +61,16 @@ const MyBookings = ({ user }) => {
         <div key={appointment._id} className="border p-4 rounded-md shadow-lg">
           <div className="flex items-center mb-3">
             <img
-              src={appointment.doctorDetails[0].photo}
-              alt={appointment.doctorDetails[0].name}
+              src={appointment.doctorDetails[0]?.photo}
+              alt={appointment.doctorDetails[0]?.name}
               className="w-16 h-16 rounded-full mr-3"
             />
             <div>
               <p className="font-bold text-xl">
-                {appointment.doctorDetails[0].name}
+                {appointment.doctorDetails[0]?.name}
               </p>
               <p className="text-gray-500">
-                {appointment.doctorDetails[0].qualifications[0].degree}
+                {appointment.doctorDetails[0]?.qualifications?.[0]?.degree}
               </p>
             </div>
           </div>

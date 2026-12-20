@@ -68,9 +68,9 @@ const Appointments = ({ user }) => {
           <tbody>
             {appointments.map((appointment) => (
               <tr key={appointment._id}>
-                <td className="px-8 py-1">{appointment.userDetails[0].name}</td>
+                <td className="px-8 py-1">{appointment.userDetails[0]?.name}</td>
                 <td className="px-8 py-1">
-                  {appointment.userDetails[0].gender}
+                  {appointment.userDetails[0]?.gender}
                 </td>
                 <td className="px-8 py-1">{appointment.status}</td>
                 <td className="px-10 py-1">{appointment.ticketPrice}</td>

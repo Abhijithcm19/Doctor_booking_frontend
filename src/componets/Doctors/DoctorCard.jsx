@@ -36,7 +36,7 @@ const DoctorCard = ({ doctor }) => {
 
       <div className="mt-2 lg:mt-4 flex items-center justify-between">
         <span className="bg-[#CCF0F3] text-irisBlueColor py-1 px-2 lg:px-6 text-[12px] leading-4 lg:text-[16px] lg:leading-7 font-semibold rounded">
-        {doctor.qualifications[0].degree}
+        {doctor.qualifications?.[0]?.degree}
         </span>
 
         <div className="flex items-center gap-[6px]">
