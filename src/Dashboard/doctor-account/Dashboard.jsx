@@ -23,6 +23,7 @@ const Dashboard = () => {
     data: userData,
     loading,
     error,
+    refetch,
   } = useGetProfile(`${BASE_URL}/doctors/profile/me`);
 
   const handleLogout = () => {
@@ -117,8 +118,10 @@ const Dashboard = () => {
 
           {tab === "overview" && <Overview userData={userData} />}
           {tab === "appointments" && <Appointment user={userData} />}
-          {tab === "settings" && <Profile user={userData} />}
-          {tab === "timeslots" && <AddTimeslots user={userData} />}
+          {tab === "settings" && <Profile user={userData} onUpdated={refetch} />}
+          {tab === "timeslots" && (
+            <AddTimeslots user={userData} onUpdated={refetch} />
+          )}
         </div>
       </div>
       <Modal

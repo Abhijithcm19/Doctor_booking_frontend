@@ -5,6 +5,7 @@ const useFetchData = (url) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -32,12 +33,15 @@ const useFetchData = (url) => {
     };
 
     fetchData();
-  }, [url]);
+  }, [url, version]);
+
+  const refetch = () => setVersion((v) => v + 1);
 
   return {
     data,
     loading,
     error,
+    refetch,
   };
 };
 

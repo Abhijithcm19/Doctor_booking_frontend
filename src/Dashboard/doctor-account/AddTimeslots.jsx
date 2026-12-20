@@ -6,7 +6,7 @@ import { IoIosAddCircle } from "react-icons/io";
 import { MdDelete } from "react-icons/md";
 import { HashLoader } from "react-spinners";
 
-const AddTimeslots = ({ user }) => {
+const AddTimeslots = ({ user, onUpdated }) => {
   const [formData, setFormData] = useState({
     timeSlots: [],
   });
@@ -74,6 +74,7 @@ const AddTimeslots = ({ user }) => {
 
       setLoading(false);
       toast.success("Updated Successfully");
+      onUpdated();
       navigate("/doctors/profile/me");
     } catch (err) {
       toast.error(err.message);

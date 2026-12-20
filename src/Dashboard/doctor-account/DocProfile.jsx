@@ -7,7 +7,10 @@ import { BASE_URL, token } from "../../config";
 import { toast } from "react-toastify";
 import axios from "axios";
 
-const Profile = ({ user }) => {
+// Dates come back as ISO strings; <input type="date"> needs yyyy-mm-dd
+const toDateInput = (value) => (value ? value.slice(0, 10) : "");
+
+const Profile = ({ user, onUpdated }) => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [services, setServices] = useState([]);
@@ -22,10 +25,9 @@ const Profile = ({ user }) => {
     ticketPrice: "",
     phone: "",
     specialization: "",
-    qualifications: [],
-    experiences: [],
+    qualifications: {},
+    experiences: {},
     bio: "",
-    timeSlots: [],
     about: "",
   });
 
@@ -43,6 +45,10 @@ const Profile = ({ user }) => {
   }, []);
 
   useEffect(() => {
+    // These are lists in the database; this form edits the first entry
+    const qualification = user.qualifications?.[0] || {};
+    const experience = user.experiences?.[0] || {};
+
     setFormData({
       name: user.name,
       email: user.email,
@@ -52,24 +58,16 @@ const Profile = ({ user }) => {
       phone: user.phone,
       specialization: user.specialization,
       qualifications: {
-        startingDate: user.qualifications.startingDate,
-        endDate: user.qualifications.endDate,
-        degree: user.qualifications.degree,
-        university: user.qualifications.university,
+        ...qualification,
+        startingDate: toDateInput(qualification.startingDate),
+        endDate: toDateInput(qualification.endDate),
       },
       experiences: {
-        startingDate: user.experiences.startingDate,
-        endDate: user.experiences.endDate,
-        position: user.experiences.position,
-        hospital: user.experiences.hospital,
-        year: user.experiences.year,
+        ...experience,
+        startingDate: toDateInput(experience.startingDate),
+        endDate: toDateInput(experience.endDate),
       },
       bio: user.bio,
-      timeSlots: {
-        day: user.timeSlots.day,
-        startTime: user.timeSlots.startTime,
-        endTime: user.timeSlots.endTime,
-      },
       about: user.about,
     });
   }, [user]);
@@ -122,7 +120,17 @@ const Profile = ({ user }) => {
           "Content-type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          qualifications: [
+            formData.qualifications,
+            ...(user.qualifications || []).slice(1),
+          ],
+          experiences: [
+            formData.experiences,
+            ...(user.experiences || []).slice(1),
+          ],
+        }),
       });
       const { message } = await res.json();
 
@@ -132,6 +140,7 @@ const Profile = ({ user }) => {
 
       setLoading(false);
       toast.success("update Succesfully");
+      onUpdated();
       navigate("/doctors/profile/me");
     } catch (err) {
       toast.error(err.message);
