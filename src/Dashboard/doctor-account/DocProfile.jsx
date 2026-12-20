@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { IoIosWarning } from "react-icons/io";
 import { HashLoader } from "react-spinners";
 import uploadImageToCloudinary from "../../utils/uploadCloudinary";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL, getToken } from "../../config";
 import { toast } from "react-toastify";
 import axios from "axios";
 
@@ -118,7 +118,7 @@ const Profile = ({ user, onUpdated }) => {
         method: "put",
         headers: {
           "Content-type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify({
           ...formData,

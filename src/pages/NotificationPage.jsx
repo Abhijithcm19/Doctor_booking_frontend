@@ -2,7 +2,7 @@ import { useEffect, useRef, useContext } from "react";
 import { authContext } from "./../context/AuthContext.jsx";
 import Loading from "../componets/Loader/Loading";
 import axios from "axios";
-import { BASE_URL, token } from "../config";
+import { BASE_URL } from "../config";
 import { toast } from "react-toastify";
 const NotificationPage = () => {
   const { user, role, token } = useContext(authContext);

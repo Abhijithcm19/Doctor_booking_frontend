@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ServiceCard from "./ServiceCard";
 import { services } from "../../assets/data/services";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL } from "../../config";
 import axios from "axios";
 
 const ServiceList = () => {

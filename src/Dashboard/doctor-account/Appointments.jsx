@@ -3,7 +3,7 @@ import { IoIosWarning } from "react-icons/io";
 import startIcon from "../../assets/images/Star.png";
 import Loading from "../../componets/Loader/Loading";
 import Error from "../../componets/Error/Error.jsx";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL, getToken } from "../../config";
 import axios from "axios";
 
 const Appointments = ({ user }) => {
@@ -19,7 +19,7 @@ const Appointments = ({ user }) => {
           `${BASE_URL}/doctors/my-appointments/${user._id}`,
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${getToken()}`,
               "Content-type": "application/json",
             },
           }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { token } from "../config";
+import { getToken } from "../config";
 
 const useFetchData = (url) => {
   const [data, setData] = useState([]);
@@ -14,7 +14,7 @@ const useFetchData = (url) => {
       try {
         const res = await fetch(url, {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
           },
         });
 

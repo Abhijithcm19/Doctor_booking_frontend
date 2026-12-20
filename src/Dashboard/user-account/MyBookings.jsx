@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Loading from "../../componets/Loader/Loading";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL, getToken } from "../../config";
 import Error from "../../componets/Error/Error";
 import { Link } from "react-router-dom";
 import { BsArrowRight } from "react-icons/bs";
@@ -27,7 +27,7 @@ const MyBookings = ({ user }) => {
           `${BASE_URL}/users/my-appointments/${user._id}`,
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${getToken()}`,
               "Content-type": "application/json",
             },
           }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import DoctorCard from "../Doctors/DoctorCard";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL } from "../../config";
 import { useParams } from "react-router-dom";
 import Loading from "../../componets/Loader/Loading";
 import Error from "../../componets/Error/Error.jsx";

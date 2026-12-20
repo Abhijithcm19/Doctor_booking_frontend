@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import DoctorCard from "../../componets/Doctors/DoctorCard";
 import axios from "axios";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL } from "../../config";
 
 const Doctors = () => {
   const [doctorData, setDoctorData] = useState([]);

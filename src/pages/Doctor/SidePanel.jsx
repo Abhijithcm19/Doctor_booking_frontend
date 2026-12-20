@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Loading from "../../componets/Loader/Loading";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL, getToken } from "../../config";
 import { toast } from "react-toastify";
 import { authContext } from "../../context/AuthContext.jsx";
 import DatePicker from "react-datepicker";
@@ -61,7 +61,7 @@ const SidePanel = ({ doctorDetails }) => {
           receipt: receiptId,
         }),
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
           "Content-Type": "application/json",
         },
       });
@@ -92,7 +92,7 @@ const SidePanel = ({ doctorDetails }) => {
                 method: "POST",
                 body: JSON.stringify(body),
                 headers: {
-                  Authorization: `Bearer ${token}`,
+                  Authorization: `Bearer ${getToken()}`,
                   "Content-Type": "application/json",
                 },
               }
@@ -170,7 +170,7 @@ const SidePanel = ({ doctorDetails }) => {
         },
         {
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
             "Content-Type": "application/json",
           },
         }

@@ -2,7 +2,7 @@ import { React, useState } from "react";
 import { AiFillStar } from "react-icons/ai";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL, getToken } from "../../config";
 
 const FeedbackForm = ({ doctorDetail }) => {
   const [formData, setFormData] = useState({
@@ -26,7 +26,7 @@ const FeedbackForm = ({ doctorDetail }) => {
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
             "Content-Type": "application/json",
           },
           body: JSON.stringify(formData),

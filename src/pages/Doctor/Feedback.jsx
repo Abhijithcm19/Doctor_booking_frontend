@@ -3,7 +3,7 @@ import avatar from "../../assets/images/avatar-icon.png";
 import { formateDate } from "../../utils/formateDate";
 import { AiFillStar } from "react-icons/ai";
 import FeedbackForm from "./FeedbackForm";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL, getToken } from "../../config";
 
 const Feedback = ({ doctorDetails }) => {
   const [showFeedbackForm, setShowFeedbackForm] = useState(false);
@@ -16,7 +16,7 @@ const Feedback = ({ doctorDetails }) => {
           `${BASE_URL}/doctors/${doctorDetails._id}/reviews`,
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${getToken()}`,
               "Content-Type": "application/json",
             },
           }

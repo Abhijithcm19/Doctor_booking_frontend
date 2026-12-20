@@ -2,4 +2,5 @@
 // Falls back to the local backend during development.
 export const BASE_URL = (import.meta.env.VITE_BASE_URL || "http://localhost:4000").replace(/\/$/, "");
 
-export const token = localStorage.getItem("token")
+// Read on every request, so a token saved by a later login is used
+export const getToken = () => localStorage.getItem("token");

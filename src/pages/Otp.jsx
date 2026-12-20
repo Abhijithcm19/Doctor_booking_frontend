@@ -17,6 +17,11 @@ const Otp = () => {
   };
 
   const validateForm = () => {
+    if (!email) {
+      toast.error("Please sign up again");
+      navigate("/register");
+      return false;
+    }
     if (!otpValue) {
       toast.error("Please enter the OTP");
       return false;
@@ -32,7 +37,7 @@ const Otp = () => {
     setLoading(true);
 
     try {
-      const formData = { otp: otpValue };
+      const formData = { email, otp: otpValue.trim() };
       const res = await fetch(`${BASE_URL}/api/v1/auth/verify-otp`, {
         method: "post",
         headers: {
@@ -72,7 +77,7 @@ const Otp = () => {
 
       toast.success("New OTP sent to your email");
     } catch (error) {
-      toast.error("Error resending OTP");
+      toast.error(error.message || "Error resending OTP");
     }
   };
 

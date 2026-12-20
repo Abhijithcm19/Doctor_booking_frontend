@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { BASE_URL, token } from "../../config";
+import { BASE_URL, getToken } from "../../config";
 import { toast } from "react-toastify";
 import { IoIosAddCircle } from "react-icons/io";
 import { MdDelete } from "react-icons/md";
@@ -62,7 +62,7 @@ const AddTimeslots = ({ user, onUpdated }) => {
         method: "put",
         headers: {
           "Content-type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify(formData),
       });
