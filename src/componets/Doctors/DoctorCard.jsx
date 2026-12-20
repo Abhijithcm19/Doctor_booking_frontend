@@ -10,13 +10,14 @@ const DoctorCard = ({ doctor }) => {
   const {
     name,
     _id,
-    avgRating,
+    averageRating,
     totalRating,
     photo,
-    specialization,
     totalPatients,
-    hospital,
   } = doctor;
+  const degree = doctor.qualifications?.[0]?.degree;
+  const hospital = doctor.experiences?.[0]?.hospital;
+
   return (
     <div className="p-3 lg:p-5">
       <img
@@ -35,13 +36,15 @@ const DoctorCard = ({ doctor }) => {
       </h2>
 
       <div className="mt-2 lg:mt-4 flex items-center justify-between">
-        <span className="bg-[#CCF0F3] text-irisBlueColor py-1 px-2 lg:px-6 text-[12px] leading-4 lg:text-[16px] lg:leading-7 font-semibold rounded">
-        {doctor.qualifications?.[0]?.degree}
-        </span>
+        {degree && (
+          <span className="bg-[#CCF0F3] text-irisBlueColor py-1 px-2 lg:px-6 text-[12px] leading-4 lg:text-[16px] lg:leading-7 font-semibold rounded">
+            {degree}
+          </span>
+        )}
 
         <div className="flex items-center gap-[6px]">
           <span className="flex items-center gap-[6px] text-[14px] leading-6 lg:text-[16px] lg:leading-7 font-semibold text-headingColor">
-            <img src={startIcon} alt="" /> {avgRating}
+            <img src={startIcon} alt="" /> {averageRating}
           </span>
           <span className="text-[14px] leading-6 lg:text-[16px] lg:leading-7 font-[400] text-textColor">
             ({totalRating})
@@ -51,12 +54,16 @@ const DoctorCard = ({ doctor }) => {
 
       <div className="mt-[18px] lg:mt-5 flex items-center justify-between">
         <div>
-          <h3 className="text-[16px] leading-7 lg:text-[18px] lg:leading-[30px] font-semibold text-headingColor">
-            +{totalPatients} patients
-          </h3>
-          <p className="text-[14px] leading-6 font-[400] text-textColor">
-            At {hospital}
-          </p>
+          {totalPatients > 0 && (
+            <h3 className="text-[16px] leading-7 lg:text-[18px] lg:leading-[30px] font-semibold text-headingColor">
+              {totalPatients} {totalPatients === 1 ? "patient" : "patients"}
+            </h3>
+          )}
+          {hospital && (
+            <p className="text-[14px] leading-6 font-[400] text-textColor">
+              At {hospital}
+            </p>
+          )}
         </div>
         {role !== "doctor" && (
           <Link
