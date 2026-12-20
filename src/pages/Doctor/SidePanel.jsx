@@ -6,10 +6,15 @@ import { BASE_URL, getToken } from "../../config";
 import { toast } from "react-toastify";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import TimePicker from "react-time-picker";
-import "react-time-picker/dist/TimePicker.css";
 import moment from "moment";
 import { HashLoader } from "react-spinners";
+import {
+  formatHours,
+  formatTime,
+  getStartTimes,
+  getWorkingHours,
+  isWorkingDay,
+} from "../../utils/appointmentSlots";
 
 const SidePanel = ({ doctorDetails }) => {
   const navigate = useNavigate();
@@ -141,6 +146,7 @@ const SidePanel = ({ doctorDetails }) => {
   // A changed date or time has to be checked again
   const handleDateSelect = (date) => {
     setSelectedDate(date);
+    setStartTime(null);
     setIsSlotAvailable(false);
   };
   const handleStartTimeChange = (time) => {
@@ -192,78 +198,132 @@ const SidePanel = ({ doctorDetails }) => {
     }
   };
 
+  const workingHours = getWorkingHours(timeSlots);
+  const startTimes = selectedDate ? getStartTimes(timeSlots, selectedDate) : [];
+
   return (
-    <div className="p">
-      <div className="shadow-panelShadow p-4 rounded-md text-center">
-        <p className="text__para mt-0 font-semibold">Ticket Price</p>
-        <span className="text-[14px] leading-6 lg:text-[18px] lg:leading-7 text-headingColor font-bold">
-          {ticketPrice} INR
-        </span>
-
-        <div className="mt-4">
-          <p className="text-para mt-2 font-semibold text-headingColor">
-            Available Time Slots:
-          </p>
-          <div className="mx-auto w-56">
-            {timeSlots.map((slot, index) => (
-              <p key={index} className="mb-2">
-                {slot.day} - {slot.startTime} to {slot.endTime}
-              </p>
-            ))}
-          </div>
+    <div>
+      <div className="shadow-panelShadow p-5 lg:p-6 rounded-md">
+        <div className="flex items-center justify-between gap-4">
+          <p className="text-textColor font-semibold">Ticket Price</p>
+          <span className="text-[16px] leading-7 lg:text-[22px] lg:leading-8 text-headingColor font-bold">
+            {ticketPrice ? `₹${ticketPrice}` : "Not set"}
+          </span>
         </div>
 
-        <div className="mt-4">
-          <p className="text-para mt-2 font-semibold text-headingColor">
-            Select Appointment Date:
-          </p>
-
-          <div className="mx-auto w-56">
-            <DatePicker
-              className="border p-2 rounded-md w-full"
-              format="DD-MM-YYYY"
-              selected={selectedDate}
-              onChange={handleDateSelect}
-              minDate={new Date()}
-            />
-          </div>
-        </div>
-        <div className="mt-4">
-          <p className="text-para mt-2 font-semibold text-headingColor">
-            Enter Appointment Start Time:
-          </p>
-          <div className="mx-auto w-56">
-            <TimePicker
-              className="border p-2 rounded-md w-full"
-              format="HH:mm"
-              onChange={handleStartTimeChange}
-              value={startTime}
-            />
-          </div>
-        </div>
-        <button
-          className="btn mt-4 px-4 rounded-md bg-gray-500 text-white hover:bg-orange-600 focus:outline-none focus:ring focus:border-blue-300"
-          onClick={handleCheckAvailability}
-          disabled={loadingCheckAvailability}
-        >
-          {loadingCheckAvailability ? (
-            <HashLoader color="#fff" loading={true} size={20} />
-          ) : (
-            "Check Availability"
+        <div className="mt-5">
+          <p className="font-semibold text-headingColor">Working hours</p>
+          {workingHours.length === 0 && (
+            <p className="mt-2 text-[15px] text-textColor">
+              This doctor has not added any working hours yet.
+            </p>
           )}
-        </button>
-        {isSlotAvailable && (
-          <button
-            className="btn mt-4 px-4 rounded-md"
-            onClick={paymentHandler}
-            disabled={loadingPayment}
-          >
-            {loadingPayment ? (
-              <HashLoader color="#fff" loading={true} size={20} />
+          <ul className="mt-2">
+            {workingHours.map((slot) => (
+              <li
+                key={`${slot.day}-${slot.start}`}
+                className="flex flex-wrap items-center justify-between gap-x-4 py-1 text-[15px] leading-6 text-textColor"
+              >
+                <span className="font-semibold capitalize">{slot.day}</span>
+                <span>{formatHours(slot)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {workingHours.length > 0 && (
+          <>
+            <div className="mt-5">
+              <label
+                htmlFor="appointmentDate"
+                className="block font-semibold text-headingColor"
+              >
+                Select a date
+              </label>
+              <DatePicker
+                id="appointmentDate"
+                wrapperClassName="w-full"
+                className="mt-2 w-full rounded-md border border-solid border-[#0066ff34] px-4 py-3 text-[16px] leading-6 text-headingColor placeholder:text-textColor focus:outline-none focus:border-primaryColor"
+                dateFormat="dd/MM/yyyy"
+                placeholderText="DD/MM/YYYY"
+                autoComplete="off"
+                selected={selectedDate}
+                onChange={handleDateSelect}
+                minDate={new Date()}
+                filterDate={(date) => isWorkingDay(timeSlots, date)}
+              />
+            </div>
+
+            <div className="mt-5">
+              <p
+                id="startTimeLabel"
+                className="font-semibold text-headingColor"
+              >
+                Select a time
+              </p>
+              {!selectedDate && (
+                <p className="mt-2 text-[15px] leading-6 text-textColor">
+                  Choose a date to see the times.
+                </p>
+              )}
+              {selectedDate && startTimes.length === 0 && (
+                <p className="mt-2 text-[15px] leading-6 text-textColor">
+                  No times left on this date. Please choose another date.
+                </p>
+              )}
+              {startTimes.length > 0 && (
+                <div
+                  role="group"
+                  aria-labelledby="startTimeLabel"
+                  className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-2 max-h-[240px] overflow-y-auto p-[2px]"
+                >
+                  {startTimes.map((time) => (
+                    <button
+                      key={time}
+                      type="button"
+                      aria-pressed={startTime === time}
+                      onClick={() => handleStartTimeChange(time)}
+                      className={`rounded-md border border-solid py-[10px] text-[14px] leading-5 font-semibold whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-primaryColor ${
+                        startTime === time
+                          ? "border-primaryColor bg-primaryColor text-white"
+                          : "border-[#0066ff34] text-headingColor hover:border-primaryColor hover:text-primaryColor"
+                      }`}
+                    >
+                      {formatTime(time)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {isSlotAvailable ? (
+              <button
+                type="button"
+                className="btn mt-6 w-full px-4 rounded-md"
+                onClick={paymentHandler}
+                disabled={loadingPayment}
+              >
+                {loadingPayment ? (
+                  <HashLoader color="#fff" loading={true} size={20} />
+                ) : (
+                  "Book Appointment"
+                )}
+              </button>
             ) : (
-              "Book Appointment"
+              <button
+                type="button"
+                className="btn mt-6 w-full px-4 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+                onClick={handleCheckAvailability}
+                disabled={!startTime || loadingCheckAvailability}
+              >
+                {loadingCheckAvailability ? (
+                  <HashLoader color="#fff" loading={true} size={20} />
+                ) : (
+                  "Check Availability"
+                )}
+              </button>
             )}
-          </button>
+          </>
         )}
       </div>
     </div>

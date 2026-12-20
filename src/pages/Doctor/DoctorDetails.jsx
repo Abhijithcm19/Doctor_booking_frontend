@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 
-import doctorImg from "../../assets/images/doctor-img02.png";
+import { FaUserMd } from "react-icons/fa";
 import starIcon from "../../assets/images/Star.png";
 import DoctorAbout from "./DoctorAbout";
 import Feedback from "./Feedback";
@@ -37,14 +37,24 @@ const DoctorDetails = () => {
           <div className="md:col-span-2">
             {doctorDetails ? (
               <div className="flex items-center gap-5">
-                <figure className="max-w-[200px] max-h-[200px]">
-                  <img src={doctorImg} alt="" className="w-full" />
+                <figure className="w-[120px] h-[120px] sm:w-[200px] sm:h-[200px] shrink-0 rounded-md overflow-hidden bg-[#CCF0F3] flex items-center justify-center">
+                  {doctorDetails.photo ? (
+                    <img
+                      src={doctorDetails.photo}
+                      alt={doctorDetails.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <FaUserMd className="w-1/2 h-1/2 text-irisBlueColor" />
+                  )}
                 </figure>
 
                 <div>
-                  <span className="bg-[#CCF0F3] text-irisBlueColor py-1 px-6 lg:py-2 lg:px-6 text-[12px] leading-4 lg:text-[16px] lg:leading-7 font-semibold rounded">
-                    {doctorDetails.qualifications?.[0]?.degree}
-                  </span>
+                  {doctorDetails.qualifications?.[0]?.degree && (
+                    <span className="bg-[#CCF0F3] text-irisBlueColor py-1 px-6 lg:py-2 lg:px-6 text-[12px] leading-4 lg:text-[16px] lg:leading-7 font-semibold rounded">
+                      {doctorDetails.qualifications[0].degree}
+                    </span>
+                  )}
                   <h3 className="text-headingColor text-[22px] leading-9 mt-3 font-bold">
                     {doctorDetails.name}
                   </h3>
@@ -59,8 +69,7 @@ const DoctorDetails = () => {
                   </div>
 
                   <p className="text__para text-[14px] leading-6 md:text-[15px] lg:max-w-[390]">
-                    Lorem Ipsum is simply dummy text of the printing and
-                    typesetting industry.
+                    {doctorDetails.bio}
                   </p>
                 </div>
               </div>
