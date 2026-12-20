@@ -66,9 +66,10 @@ const ForgotPassword = () => {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${BASE_URL}/resendOTP`, {
-        email,
-      });
+      const response = await axios.post(
+        `${BASE_URL}/api/v1/auth/forgotpassword`,
+        { email }
+      );
 
       if (response.data.msg === "OTP sent to your email") {
         toast.success("OTP resent successfully!");
